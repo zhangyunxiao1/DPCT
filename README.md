@@ -12,7 +12,7 @@ Implementation of "[DPCT: Dynamic Part-Center-based Point Cloud Transformer]"
 ## Setup
 - Clone repository 
 ```
-git clone https://github.com/mlvlab/DPCt.git
+git clone https://github.com/zhangyunxiao1/DPCT.git
 cd DPCT
 ```
 - Install packages with a setup file
