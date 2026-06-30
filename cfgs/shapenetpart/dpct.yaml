@@ -1,0 +1,126 @@
+﻿model:
+  NAME: BasePartSeg
+  encoder_args:
+    NAME: DPCTEncoder
+    use_part_aware: true
+    use_global_guidance: true
+    blocks: [ 1, 1, 1, 1, 1 ]
+    strides: [ 1, 2, 2, 2, 2 ]
+    width: 128
+    in_channels: 7
+    num_layers: 3
+    expansion: 4
+    radius: 0.1
+    radius_scaling: 2.5
+    nsample: 32
+    gamma: 16
+    num_gp: 16
+    tau_delta: 0.1
+    aggr_args:
+      feature_type: 'dp_df'
+    reduction: 'max'
+    use_local_aggr_base: true
+    group_args:
+      NAME: 'ballquery'
+      normalize_dp: True
+    conv_args:
+      order: conv-norm-act
+    act_args:
+      act: 'relu'
+    norm_args:
+      norm: 'bn'
+    shape_classes: 16
+
+    # Assignment strategy
+    enable_soft_assign: true
+    use_feat_metric: true
+    gamma_feat: 2.0
+    dens_in_assign: true
+    enable_cov_rep: true
+    lambda_cov: 0.03
+    lambda_rep: 0.02
+    ema_center: true
+    ema_momentum: 0.02
+    auto_gamma: true
+    H_low: 1.6
+    H_high: 2.2
+    gamma_min: 2.0
+    gamma_max: 32.0
+    assign_use_gumbel: false
+    assign_tau: 1.0
+    class_conditional: true
+
+    # Center projection
+    project_centers: True
+    project_mode: 'hybrid'
+    project_interval: 1
+    bbox_margin: 0.02
+    nearest_k: 16
+    dist_thresh_ratio: 0.2
+    hull_alpha: 0.0
+
+    # Enable DESP density weighting
+    selfpos_args:
+      enable: true
+      beta: 0.5
+      strength: 0.5
+
+  decoder_args:
+    NAME: DPCTPartDecoder
+    cls_map: pointnext
+  cls_args:
+    NAME: SegHead
+    globals: max,avg
+    num_classes: 50
+    in_channels: null
+    norm_args:
+      norm: 'bn'
+
+# ---------------------------------------------------------------------------- #
+# Training cfgs
+# ---------------------------------------------------------------------------- #
+lr: 0.001
+min_lr: null
+optimizer:
+  NAME: adamw
+  weight_decay: 1.0e-4
+
+criterion_args:
+  NAME: Poly1FocalLoss
+
+epochs: 150
+sched: multistep
+decay_epochs: [90, 120]
+decay_rate: 0.5
+warmup_epochs: 0
+
+datatransforms:
+  train: [PointsToTensor, PointCloudScaling, PointCloudCenterAndNormalize,PointCloudJitter,ChromaticDropGPU]
+  val: [PointsToTensor, PointCloudCenterAndNormalize]
+  kwargs:
+    jitter_sigma: 0.001
+    jitter_clip: 0.005
+    scale: [0.8, 1.2]
+    gravity_dim: 1
+    angle: [0, 1.0, 0]
+
+# PointCutMix augmentation
+pointcutmix:
+  enabled: true
+  alpha: 0.8
+  prob: 0.4
+  same_cls: true
+
+# PPC contrastive learning
+contrastive:
+  enabled: true
+  weight: 0.01
+  temperature: 0.08
+  momentum: 0.98
+
+# Warm-up center initialization
+init_centers:
+  enabled: true
+  batches: 8
+  points_per_sample: 2048
+

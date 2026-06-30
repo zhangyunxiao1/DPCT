@@ -1,0 +1,23 @@
+scikit-learn
+pickleshare
+ninja
+gdown
+easydict
+PyYAML
+protobuf
+tensorboard
+termcolor
+tqdm
+multimethod
+h5py
+matplotlib
+wandb
+pyvista
+setuptools
+Cython
+pandas
+
+# for docs
+mkdocs-material
+mkdocs-awesome-pages-plugin
+mdx_truly_sane_lists

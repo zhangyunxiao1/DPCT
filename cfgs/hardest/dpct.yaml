@@ -1,0 +1,83 @@
+﻿model:
+  NAME: BaseCls
+  encoder_args:
+    NAME: DPCTEncoder
+    use_part_aware: true
+    class_conditional: true      # Set false to disable class conditioning
+    blocks:  [1, 1, 1, 1, 1, 1]
+    strides: [1, 2, 2, 2, 2, 1]
+    width: 48
+    in_channels: 4               # Matches feature_keys: pos, heights
+    num_layers: 2
+    expansion: 4
+    radius: 0.15
+    radius_scaling: 1.5
+    nsample: 32
+    gamma: 16
+    num_gp: 24
+    tau_delta: 0.1
+    tau_local: 0.1
+    is_cls: True
+
+    aggr_args:
+      feature_type: 'dp_df'
+    reduction: 'max'
+    use_local_aggr_base: true
+
+    group_args:
+      NAME: 'ballquery'
+      normalize_dp: True
+    conv_args:
+      order: conv-norm-act
+    act_args:
+      act: 'relu'
+    norm_args:
+      norm: 'bn'
+
+    # Assignment strategy
+    enable_soft_assign: true
+    use_feat_metric: true
+    gamma_feat: 4
+    dens_in_assign: true
+    enable_cov_rep: true
+    lambda_cov: 0.01
+    lambda_rep: 0.005
+    ema_center: true
+    ema_momentum: 0.05
+    auto_gamma: true
+    H_low: 1.4
+    H_high: 2.2
+    gamma_min: 2.0
+    gamma_max: 32.0
+    assign_use_gumbel: false
+    assign_tau: 1.0
+    # Center projection
+    project_centers: True
+    project_mode: 'hybrid'         # 'bbox'|'nearest'|'hybrid'|'hull'
+    project_interval: 1
+    bbox_margin: 0.02
+    nearest_k: 16
+    dist_thresh_ratio: 0.2
+    hull_alpha: 0.0                # Reserved; alpha shape is unused
+
+    # DESP density weights
+    selfpos_args:
+      enable: true
+      beta: 1.0
+      strength: 1.0
+  decoder_args:
+    NAME: DPCTPartDecoder
+  # Classification head
+  cls_args:
+    NAME: ClsHead
+    num_classes: 15
+    mlps: [512, 256]
+    norm_args:
+      norm: 'bn1d'
+
+# Warm-up center initialization
+init_centers:
+  enabled: true
+  batches: 32
+  points_per_sample: 1024
+

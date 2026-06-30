@@ -1,0 +1,68 @@
+﻿# ---------------------------------------------------------------------------- #
+# Dataset cfgs
+# ---------------------------------------------------------------------------- #
+dataset:
+  common:
+    NAME: ScanObjectNNHardest
+    data_dir: './data/ScanObjectNN/h5_files/main_split'
+  train:
+    split: train
+  val:
+    split: val
+    num_points: 1024
+
+num_points: 1024
+num_classes: &nclass 15
+
+# Matches in_channels: 4 (pos 3 + height 1)
+feature_keys: pos,heights
+
+datatransforms:
+  train: [PointsToTensor, PointCloudScaling, PointCloudCenterAndNormalize, PointCloudRotation]
+  vote: [PointCloudRotation]
+  val: [PointsToTensor, PointCloudCenterAndNormalize]
+  kwargs:
+    scale: [0.9, 1.1]
+    angle: [0.0, 1.0, 0.0]
+    gravity_dim: 1
+
+batch_size: 32
+val_batch_size: 64
+dataloader:
+  num_workers: 6
+
+# ---------------------------------------------------------------------------- #
+# Training cfgs
+# ---------------------------------------------------------------------------- #
+criterion_args:
+  NAME: SmoothCrossEntropy
+  label_smoothing: 0.2
+
+lr: 0.001
+optimizer:
+  NAME: 'adamw'
+  weight_decay: 0.05
+
+sched: cosine
+epochs: 650
+warmup_epochs: 0
+min_lr: 1.0e-4
+t_max: 600
+
+grad_norm_clip: 10
+
+# ---------------------------------------------------------------------------- #
+# io and misc
+# ---------------------------------------------------------------------------- #
+log_dir: 'hardest'
+print_freq: 10
+val_freq: 1
+pretrained_path: null
+
+# PPC contrastive learning; disable or reduce weight if needed
+contrastive:
+  enabled: true
+  weight: 0.01
+  temperature: 0.08
+  momentum: 0.98
+
