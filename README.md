@@ -28,7 +28,7 @@ The ScanObjectNN and ShapeNetPart datasets can be prepared following the instruc
 The datasets should be organized as follows:
 
 ```text
---your_dataset_path--data
+--data
     |--ModelNet40Ply2048
     |   |--modelnet40_ply_hdf5_2048
     |   |   |--ply_data_train0.h5
